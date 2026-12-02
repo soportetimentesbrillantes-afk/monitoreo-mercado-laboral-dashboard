@@ -247,7 +247,7 @@ button.secondary:hover, a.secondary:hover{background:var(--hero-bg2);}
       <div class="consent">
         <label class="consent-linea">
           <input type="checkbox" id="aceptaLegales">
-          <span>He leído y acepto el <a href="aviso-privacidad.html" target="_blank" rel="noopener">Aviso de Privacidad</a> y los <a href="terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a>, y autorizo que mi CV y mis datos de contacto queden resguardados en la base del Club de Mentes Brillantes para darme orientación laboral.</span>
+          <span>He leído y acepto el <a href="aviso-privacidad.html" target="_blank" rel="noopener">Aviso de Privacidad</a> y los <a href="terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a>, y autorizo que mi CV y mis datos de contacto queden resguardados en la base del Club de Mentes Brillantes para darme orientación laboral y para estadísticas propias del Club sobre el mercado laboral.</span>
         </label>
         <label class="consent-linea">
           <input type="checkbox" id="aceptaAvisos">
@@ -1219,7 +1219,8 @@ function registroDesdeAnalisis(perfil, confirmado){
     cobertura: r.pct,
     diagnostico: ultimoDiagScore,
     origenAnalisis: r.origen || '',
-    caracteres: (r.cvTextoRaw || '').length
+    caracteres: (r.cvTextoRaw || '').length,
+    cvTexto: r.cvTextoRaw || ''
   };
 }
 

@@ -283,6 +283,22 @@ await prueba('index.html?entrar=1 abre el acceso, y el panel enlaza al centro de
   await con.ctx.close();
 });
 
+console.log('\nCVs en la hoja');
+
+await prueba('el texto del CV se guarda, y una hoja vieja gana la columna sin perder sus datos', async () => {
+  HOJA = cargarHoja();
+  const h = HOJA.ctx.pestana('CVs recibidos');
+  const viejas = HOJA.ctx.COLUMNAS_CV.slice(0, 30);
+  h.appendRow(viejas); h.appendRow(['2026-11-01', 'Tu CV frente al mercado', 'Ana']);
+  const r = JSON.parse(HOJA.ctx.doPost({ postData: { contents: JSON.stringify({ clave: 'cmb-cv-2026', acepta: true, pagina: 'Arma tu CV (CV creado)', idEnvio: 'cvc-1', nombre: 'Diana', cvTexto: 'Diana Ríos\nSoporte técnico…' }) } }));
+  igual(r.ok, true);
+  igual(h.filas[0].at(-1), 'Texto del CV', 'encabezado nuevo');
+  igual(h.filas[1][2], 'Ana', 'la fila vieja sigue');
+  igual(h.filas[2].at(-1), 'Diana Ríos\nSoporte técnico…');
+  HOJA.ctx.doPost({ postData: { contents: JSON.stringify({ clave: 'cmb-cv-2026', acepta: true, idEnvio: 'cvc-1', nombre: 'Diana', cvTexto: 'versión 2' }) } });
+  igual(h.filas.length, 3, 'mismo id, misma fila'); igual(h.filas[2].at(-1), 'versión 2');
+});
+
 await navegador.close();
 servidor.close();
 if (errores.length) fallaron += errores.length;

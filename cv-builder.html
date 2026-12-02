@@ -193,8 +193,13 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.3);}
         <label class="chip"><input type="radio" name="enfoque" value="perfil"> Un perfil de puesto</label>
         <label class="chip"><input type="radio" name="enfoque" value="posicion"> Una posición concreta</label>
       </div>
-      <div class="enfoque-campo note" id="campoSector">Tu CV queda abierto a varias vacantes de la industria, sin
-        un título de puesto arriba. Sirve para mandarlo a varias empresas o a bolsas de trabajo.</div>
+      <div class="enfoque-campo" id="campoSector">
+        <label for="tituloIndustria">Título de tu CV <span class="opt">(la industria a la que te diriges; puedes cambiarlo o borrarlo)</span></label>
+        <input type="text" id="tituloIndustria" placeholder="Ej. Logística y cadena de suministro">
+        <div class="note">Tu CV queda orientado a toda la industria: arriba lleva este título en vez de un puesto, y
+        las habilidades que te sugerimos son las que más piden las vacantes de toda la industria. Sirve para mandarlo
+        a varias empresas o a bolsas de trabajo del sector.</div>
+      </div>
       <div class="enfoque-campo" id="campoPerfil" hidden>
         <label for="fichaPuesto">Perfil de puesto <span class="opt">(los perfiles que estudiamos en esta industria)</span></label>
         <select id="fichaPuesto"><option value="">Elige primero una industria</option></select>
@@ -233,7 +238,7 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.3);}
     <div class="consent">
       <label class="consent-linea">
         <input type="checkbox" id="aceptaLegales">
-        <span>He leído y acepto el <a href="aviso-privacidad.html" target="_blank" rel="noopener">Aviso de Privacidad</a> y los <a href="terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a>, y autorizo que mi CV y mis datos de contacto queden resguardados en la base del Club de Mentes Brillantes para darme orientación laboral.</span>
+        <span>He leído y acepto el <a href="aviso-privacidad.html" target="_blank" rel="noopener">Aviso de Privacidad</a> y los <a href="terminos.html" target="_blank" rel="noopener">Términos y Condiciones</a>, y autorizo que mi CV y mis datos de contacto queden resguardados en la base del Club de Mentes Brillantes para darme orientación laboral y para estadísticas propias del Club sobre el mercado laboral.</span>
       </label>
       <label class="consent-linea">
         <input type="checkbox" id="aceptaAvisos">
@@ -486,6 +491,11 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.3);}
     <button class="secondary" onclick="guardar(true)">Guardar borrador</button>
     <button class="danger" onclick="limpiarTodo()">Borrar todo</button>
   </div>
+  <label class="consent-linea" style="margin-top:12px;">
+    <input type="checkbox" id="guardarCopiaCV" checked>
+    <span>Guardar una copia de mi CV en la base del Club de Mentes Brillantes al descargarlo, para darme orientación laboral y conocer mejor qué buscan las personas en cada industria, según el <a href="aviso-privacidad.html" target="_blank" rel="noopener">Aviso de Privacidad</a>. Si no quieres, desmarca esta casilla antes de descargar.</span>
+  </label>
+  <div class="note" id="msgCopiaCV" aria-live="polite"></div>
   <div class="note"><strong>Para el PDF:</strong> se abre la ventana de imprimir de tu navegador; ahí elige
   "Guardar como PDF" y no le muevas a los márgenes. <strong>La versión en texto simple</strong> es tu CV sin
   ningún formato, para cuando una bolsa de trabajo te pide copiar y pegar tu información campo por campo.</div>
@@ -620,12 +630,28 @@ function pintarDetalleFicha(){
     + (pn.habilidades_tecnicas ? '<div><strong>Habilidades técnicas:</strong> '+esc(pn.habilidades_tecnicas)+'</div>' : '')
     + (sp.escolaridad ? '<div><strong>Suele pedir:</strong> '+esc(sp.escolaridad)+(sp.experiencia ? ' · '+esc(sp.experiencia) : '')+'</div>' : '');
 }
-/* El título que sale arriba del CV: el del perfil, el que escribió, o ninguno. */
+/* El título que sale arriba del CV: el del perfil, el que escribió o, para
+   toda la industria, el nombre del área (editable). */
 function puestoDelEnfoque(){
   const v = enfoqueActual();
   if(v === 'perfil'){ const f = fichaElegida(); return f ? f.puesto : ''; }
   if(v === 'posicion') return $('puestoObjetivo').value.trim();
-  return '';
+  return $('sector').value ? $('tituloIndustria').value.trim() : '';
+}
+/* Título por omisión de cada industria, como se escribe en un CV. */
+const TITULO_INDUSTRIA = {
+  automotriz: 'Industria automotriz', turismo: 'Turismo y hospitalidad', gestion: 'Gestión y administración',
+  ventas: 'Ventas y atención a clientes', finanzas: 'Finanzas y contabilidad', logistica: 'Logística y cadena de suministro',
+  legal: 'Área legal y jurídica', metalmecanica: 'Metalmecánica y manufactura', ti: 'Tecnologías de la información'
+};
+/* Al cambiar de industria se pone el título de la nueva, salvo que la persona
+   haya escrito el suyo (data-auto se apaga en cuanto escribe). */
+function tituloPorIndustria(){
+  const t = $('tituloIndustria'), k = $('sector').value;
+  if(t.dataset.auto === '0' && t.value.trim()) return;
+  const s = (SECTORES.find(x => x.key === k) || {}).nombre || '';
+  t.value = k ? (TITULO_INDUSTRIA[k] || s) : '';
+  t.dataset.auto = '1';
 }
 
 function pintarCategorias(){
@@ -766,6 +792,8 @@ function recolectar(){
     enfoque: enfoqueActual(),
     fichaId: $('fichaPuesto').value || fichaPendiente,
     puestoTexto: $('puestoObjetivo').value.trim(),
+    tituloIndustria: $('tituloIndustria').value.trim(),
+    tituloIndustriaAuto: $('tituloIndustria').dataset.auto !== '0',
     puestoObjetivo: puestoDelEnfoque(),
     nombre: $('nombre').value.trim(),
     tel: $('tel').value.trim(),
@@ -834,7 +862,7 @@ function leer(){
 }
 function limpiarTodo(){
   if(!confirm('Esto borra todo lo que has capturado en este navegador. ¿Continuar?')) return;
-  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  try{ localStorage.removeItem(LS_KEY); localStorage.removeItem('cmb_cv_creado_id'); }catch(e){}
   location.reload();
 }
 function restaurar(){
@@ -846,6 +874,9 @@ function restaurar(){
   const texto = st.enfoque ? (st.puestoTexto || '') : (st.puestoObjetivo || '');
   if(texto) $('puestoObjetivo').value = texto;
   fichaPendiente = st.fichaId || '';
+  // Borradores de antes del 2026-12-02 no traen título de industria: se pone el de su industria.
+  if(st.tituloIndustria !== undefined){ $('tituloIndustria').value = st.tituloIndustria; $('tituloIndustria').dataset.auto = st.tituloIndustriaAuto === false ? '0' : '1'; }
+  else tituloPorIndustria();
   ponerEnfoque(st.enfoque || (texto ? 'posicion' : 'sector'));
   (st.exp && st.exp.length ? st.exp : [{}]).forEach(addExp);
   (st.edu && st.edu.length ? st.edu : [{}]).forEach(addEdu);
@@ -877,7 +908,7 @@ function revisionLocal(st){
   else if(st.enfoque === 'posicion') add(st.puestoObjetivo?'pass':'fail', st.puestoObjetivo
     ? 'Ya dijiste a qué posición le tiras.'
     : 'Elegiste una posición concreta, pero falta escribirla. Ponla igual a como aparece en la vacante (o deja tu CV abierto a toda la industria).');
-  else if(st.sector) add('pass','Tu CV va abierto a toda la industria. Cuando apliques a una vacante concreta, puedes poner su título en el Paso 1.');
+  else if(st.sector) add('pass','Tu CV va orientado a toda la industria' + (st.puestoObjetivo ? ', con el título «' + st.puestoObjetivo + '»' : '') + '. Cuando apliques a una vacante concreta, puedes poner su título en el Paso 1.');
 
   // perfil
   const lp = st.perfil.length;
@@ -1093,6 +1124,7 @@ function textoPlano(st){
 
 function descargarTxt(){
   const st = recolectar();
+  guardarCVCreado('texto');
   const blob = new Blob([textoPlano(st)], {type:'text/plain;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1363,7 +1395,8 @@ function registroDesdeFormulario(){
     sector: sector,
     puestoObjetivo: puestoDelEnfoque(),
     origenAnalisis: 'autollenado',
-    caracteres: texto.length
+    caracteres: texto.length,
+    cvTexto: texto
   };
 }
 
@@ -1486,7 +1519,8 @@ async function revisarConIA(){
 }
 
 /* ---------------- arranque ---------------- */
-$('sector').addEventListener('change', e => { cargarDatosSector(e.target.value); actualizar(); });
+$('sector').addEventListener('change', e => { tituloPorIndustria(); cargarDatosSector(e.target.value); actualizar(); });
+$('tituloIndustria').addEventListener('input', e => { e.target.dataset.auto = '0'; actualizar(); });
 document.querySelectorAll('input[name="enfoque"]').forEach(r => r.addEventListener('change', () => { pintarEnfoque(); actualizar(); }));
 $('fichaPuesto').addEventListener('change', () => { fichaPendiente = ''; pintarDetalleFicha(); actualizar(); });
 ['puestoObjetivo','nombre','tel','email','ciudad','linkedin','portafolio','perfil','habExtra']
@@ -1531,14 +1565,44 @@ function recibirDeDiana(){
   if(aviso) aviso.style.display = 'block';
   if(!d) return;
   const sel = $('sector');
-  if(d.sector && sel && !sel.value && [...sel.options].some(o => o.value === d.sector)){ sel.value = d.sector; cargarDatosSector(d.sector); }
+  if(d.sector && sel && !sel.value && [...sel.options].some(o => o.value === d.sector)){ sel.value = d.sector; tituloPorIndustria(); cargarDatosSector(d.sector); }
   if(d.puestoObjetivo && !$('puestoObjetivo').value.trim() && enfoqueActual() === 'sector'){
     $('puestoObjetivo').value = d.puestoObjetivo; ponerEnfoque('posicion');
   }
   if(d.perfil && !$('perfil').value.trim()) $('perfil').value = d.perfil;
 }
 /* Para que el paso "Crea tu CV" de DIANA sepa que ya se abrió la descarga. */
-function marcarPDF(){ try{ localStorage.setItem('cmb_cv_pdf', new Date().toISOString().slice(0, 10)); }catch(e){} }
+function marcarPDF(){ try{ localStorage.setItem('cmb_cv_pdf', new Date().toISOString().slice(0, 10)); }catch(e){} guardarCVCreado('pdf'); }
+
+/* ---- Copia del CV creado en la hoja del Club ----
+   Al descargar (PDF o texto), si la casilla del Paso 9 sigue marcada, se manda
+   el CV armado a la misma hoja de "CVs recibidos" que usa el autollenado
+   (pestaña del Apps Script de cuentas), con su texto completo. Un id por
+   borrador: si la persona corrige y vuelve a descargar, se actualiza la misma
+   fila en vez de duplicarse; "Borrar todo" lo suelta. */
+async function guardarCVCreado(como){
+  const casilla = document.getElementById('guardarCopiaCV'), msg = document.getElementById('msgCopiaCV');
+  if(!HOJA_CV_ENDPOINT || !casilla || !casilla.checked) return;
+  const st = recolectar();
+  const texto = textoPlano(st);
+  if(texto.replace(/\s/g, '').length < 80) return;           // un formulario casi vacío no se guarda
+  let id = '';
+  try{ id = localStorage.getItem('cmb_cv_creado_id') || ''; if(!id){ id = 'cvc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem('cmb_cv_creado_id', id); } }catch(e){ id = 'cvc-' + Date.now().toString(36); }
+  const sector = (SECTORES.find(x => x.key === st.sector) || {}).nombre || st.sector || '';
+  const cuerpo = {
+    clave: HOJA_CV_CLAVE, acepta: true, avisos: quiereAvisos(), idEnvio: id,
+    pagina: 'Arma tu CV (CV creado)', origenAnalisis: 'creado · ' + como,
+    nombre: st.nombre, correo: st.email, telefono: st.tel, ciudad: st.ciudad,
+    sector, puestoObjetivo: st.puestoObjetivo,
+    habilidadesDetectadas: (st.habTec || []).concat(st.habBlandas || []),
+    caracteres: texto.length, cvTexto: texto
+  };
+  try{
+    const r = await fetch(HOJA_CV_ENDPOINT, {method: 'POST', headers: {'content-type': 'text/plain;charset=utf-8'}, body: JSON.stringify(cuerpo)});
+    const d = await r.json();
+    if(msg) msg.textContent = d && d.ok ? 'Guardamos una copia de tu CV en la base del Club.' : '';
+  }catch(err){ console.warn('No se pudo guardar la copia del CV:', err); }
+}
 window.addEventListener('beforeprint', marcarPDF);
 
 /* El .catch es a propósito: si algo falla al cargar los sectores, el formulario

@@ -89,6 +89,7 @@
   td.puesto .marca{display:block;font-size:.68rem;font-weight:700;letter-spacing:.05em;
        text-transform:uppercase;color:var(--texto-suave);margin-top:5px;}
   td.puesto .marca.investigacion{color:#6b5480;}
+  td.puesto .marca.propuesta{color:#3f6f94;}
   td.descripcion{color:var(--texto-suave);}
   @media(max-width:640px){
     thead{display:none;}
@@ -130,8 +131,10 @@
        describió. <strong>Investigación</strong> significa que el panel lo agregó porque existe
        en el mercado, aunque no haya aparecido en las vacantes de esa corrida.</p>
     <p>Es la opinión de un grupo de personas con experiencia en el sector, no una norma oficial
-       ni una medición del mercado. <strong>Metalmecánica y TI no aparecen</strong> porque el
-       cuestionario no las incluyó.</p>
+       ni una medición del mercado.</p>
+    <p><strong>Metalmecánica y TI</strong> no estaban en el cuestionario. Sus 15 puestos los
+       propone el Club a partir de las vacantes que monitorea cada semana en esos sectores
+       (marca <strong>Propuesta del Club</strong>): no son opinión del panel.</p>
     <p><strong>Cada puesto abre su ficha completa</strong>: lo que piden sus vacantes en el
        monitoreo semanal (sueldo, escolaridad, experiencia, idiomas), lo que dijo el panel y una
        rúbrica para evaluar candidatos que rellena la vacante en Selección Justa.
@@ -141,7 +144,7 @@
   <div class="controles">
     <button type="button" id="btnAbrir">Abrir todas</button>
     <button type="button" id="btnCerrar">Cerrar todas</button>
-    <span class="cuenta">60 puestos en siete industrias</span>
+    <span class="cuenta">75 puestos en nueve industrias</span>
   </div>
 
   <details class="industria" open>
@@ -456,6 +459,89 @@
           <tr>
             <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#tecnico-automotriz">Técnico Automotriz</a><span class="marca corrida">Dato de corrida</span></td>
             <td class="descripcion">Realiza diagnóstico técnico y mantenimiento especializado, con mayor componente electrónico.</td>
+          </tr>
+      </tbody>
+    </table>
+  </details>
+
+
+  <details class="industria" open>
+    <summary><span class="flecha"></span>Metalmecánica<span class="cuantos">7 puestos</span></summary>
+    <table>
+      <thead>
+        <tr><th>Puesto</th><th>Descripción</th></tr>
+      </thead>
+      <tbody>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#ingeniero-de-calidad">Ingeniero(a) de calidad</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Asegura la calidad del proceso y del producto: herramientas de calidad automotriz, análisis de causa raíz, control estadístico y auditorías.</td>
+          </tr>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#ingeniero-de-manufactura-procesos">Ingeniero(a) de manufactura / procesos</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Diseña, documenta y mejora los procesos de producción para ganar tiempo, calidad y costo; participa en arranques de líneas.</td>
+          </tr>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#inspector-de-calidad">Inspector(a) de calidad</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Revisa que las piezas y productos cumplan con el plano y las especificaciones, registra la inspección y separa lo que no cumple.</td>
+          </tr>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#operador-cnc-tornero">Operador(a) CNC / Tornero(a)</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Opera tornos, fresadoras o centros de maquinado (convencionales o CNC) para fabricar piezas con las medidas del plano.</td>
+          </tr>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#soldador">Soldador(a)</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Une piezas de metal con procesos de soldadura (eléctrica, MIG, TIG) según plano, en taller o planta.</td>
+          </tr>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#supervisor-de-produccion">Supervisor(a) de producción</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Dirige a los operadores de un turno o una línea para cumplir el plan de producción con calidad y seguridad.</td>
+          </tr>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#tecnico-de-mantenimiento-industrial">Técnico(a) de mantenimiento industrial</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Mantiene funcionando la maquinaria de la planta: mantenimiento preventivo y correctivo mecánico, eléctrico, neumático e hidráulico.</td>
+          </tr>
+      </tbody>
+    </table>
+  </details>
+
+  <details class="industria" open>
+    <summary><span class="flecha"></span>TI<span class="cuantos">8 puestos</span></summary>
+    <table>
+      <thead>
+        <tr><th>Puesto</th><th>Descripción</th></tr>
+      </thead>
+      <tbody>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#administrador-de-redes-e-infraestructura">Administrador(a) de redes e infraestructura</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Mantiene la red, los servidores y los servicios en la nube funcionando, seguros y respaldados.</td>
+          </tr>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#analista-qa">Analista QA / tester</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Prueba el software antes de que llegue a los usuarios: diseña casos de prueba, reporta defectos y automatiza pruebas.</td>
+          </tr>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#analista-de-datos-bi">Analista de datos / BI</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Convierte datos de la empresa en reportes y tableros para decidir: extrae, limpia, analiza y presenta.</td>
+          </tr>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#consultor-erp">Consultor(a) ERP (SAP, Oracle, Dynamics)</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Implementa, configura y da soporte a un sistema ERP en módulos como finanzas, compras, ventas o inventario.</td>
+          </tr>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#desarrollador-de-software">Desarrollador(a) de software</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Escribe, prueba y mantiene programas, aplicaciones web o móviles y sistemas internos en el lenguaje que use la empresa.</td>
+          </tr>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#especialista-en-ciberseguridad">Especialista en ciberseguridad</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Protege los sistemas y datos de la empresa: monitorea, responde a incidentes y gestiona vulnerabilidades.</td>
+          </tr>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#gerente-de-ti-lider-de-proyectos">Gerente de TI / líder de proyectos</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Dirige al equipo y los proyectos de tecnología: planeación, presupuesto, proveedores y comunicación con la dirección.</td>
+          </tr>
+          <tr>
+            <td class="puesto"><a class="a-ficha" href="fichas-puestos.html#tecnico-de-soporte">Técnico(a) de soporte / mesa de ayuda</a><span class="marca propuesta">Propuesta del Club</span></td>
+            <td class="descripcion">Atiende a los usuarios de la empresa: resuelve fallas de equipos, software, correo y red, y registra cada caso.</td>
           </tr>
       </tbody>
     </table>

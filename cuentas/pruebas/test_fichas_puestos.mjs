@@ -4,7 +4,7 @@
  *
  *   node cuentas/pruebas/test_fichas_puestos.mjs
  *
- * Lo que importa: las 60 fichas del panel traen una rúbrica válida (4 a 6
+ * Lo que importa: las 75 fichas del panel traen una rúbrica válida (4 a 6
  * competencias, pesos que suman 100, cada competencia medida por el CV y al
  * menos otro método); rellenar la vacante pide confirmar si ya hay
  * calificaciones y entonces las borra; llenar a mano deja la vacante en
@@ -49,8 +49,22 @@ const D = JSON.parse(await readFile(join(RAIZ, 'data/fichas_puestos.json'), 'utf
 const PANEL = JSON.parse(await readFile(join(RAIZ, 'herramientas/fichas/panel.json'), 'utf8'));
 
 console.log('\nDatos');
-await prueba('las 60 fichas del panel, cada una con una rúbrica válida', async () => {
-  igual(D.fichas.length, 60);
+await prueba('Metalmecánica y TI: fichas con la corrida semanal, que dicen de dónde salen sus datos', async () => {
+  const nuevas = D.fichas.filter(f => ['metalmecanica', 'ti'].includes(f.sector_clave));
+  igual(nuevas.length, 15);
+  for (const f of nuevas) {
+    igual(f.panel.origen, 'propuesta del Club', f.id);
+    igual(f.mercado.origen, 'semanal', f.id);
+    cierto(f.mercado.categoria && Number.isInteger(f.mercado.vacantes), f.id + ': categoría y conteo');
+  }
+  const sec = JSON.parse(await readFile(join(RAIZ, 'data/sector_ti.json'), 'utf8'));
+  const dev = nuevas.find(f => f.id === 'desarrollador-de-software');
+  igual(dev.mercado.vacantes, sec.categorias_puesto.find(c => c.categoria === 'Desarrollo de software').vacantes, 'conteo de la categoría de la semana');
+  cierto(D.fuentes.semanal.includes('propuesta del Club'));
+});
+
+await prueba('las 75 fichas del panel, cada una con una rúbrica válida', async () => {
+  igual(D.fichas.length, 75);
   igual(D.fichas.map(f => f.id).join(), PANEL.map(p => p.id).join(), 'mismos puestos y orden que el panel');
   for (const f of D.fichas) {
     cierto(f.competencias.length >= 4 && f.competencias.length <= 6, f.id + ': número de competencias');
@@ -167,7 +181,7 @@ console.log('\nfichas-puestos.html y fichas.html');
 await prueba('lista por sector, búsqueda y ficha completa con enlace a Selección Justa', async () => {
   const { p, ctx } = await abrir('fichas-puestos.html');
   await p.waitForSelector('.tarjeta');
-  igual(await p.locator('.tarjeta').count(), 60);
+  igual(await p.locator('.tarjeta').count(), 75);
   await p.fill('#buscar', 'montacargas');
   igual(await p.locator('.tarjeta').count(), 1);
   await p.click('.tarjeta');
@@ -184,7 +198,7 @@ await prueba('lista por sector, búsqueda y ficha completa con enlace a Selecci�
 await prueba('cada puesto de fichas.html enlaza a su ficha', async () => {
   const html = await readFile(join(RAIZ, 'fichas.html'), 'utf8');
   const ids = [...html.matchAll(/href="fichas-puestos\.html#([a-z0-9-]+)"/g)].map(m => m[1]);
-  igual(new Set(ids).size, 60);
+  igual(new Set(ids).size, 75);
   cierto(ids.every(id => D.fichas.some(f => f.id === id)));
 });
 

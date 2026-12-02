@@ -18,6 +18,14 @@ Uso:
   python3 herramientas/fichas_puestos.py --acervo DIR_SALIDA_ACERVO --fecha 2026-11-12 \
       [--out data/fichas_puestos.json]
 
+  python3 herramientas/fichas_puestos.py --semanal metalmecanica,ti
+      Rehace solo las fichas de esos sectores con lo que deja la corrida de
+      cada semana en data/sector_<sector>.json (no hace falta el acervo, que no
+      se guarda en el repo): vacantes de la semana en la categoría del puesto,
+      títulos de ejemplo y sueldo de la muestra de vacantes, si hay 5 o más.
+      Las demás fichas quedan como estaban. Pensado para correr cada lunes,
+      después de la Etapa 4.
+
 DIR_SALIDA_ACERVO es la carpeta con una subcarpeta por sector y dentro
 acervo_<sector>.csv (verificadas + pendientes de la Etapa 2), la misma que usa
 etapa4_sector_json.py --acervo. Se juntan todos los sectores y se quitan
@@ -212,12 +220,81 @@ def armar(panel, k, df, sectores, fecha):
     }
 
 
+def mercado_semanal(d, sector):
+    """Mercado de una ficha con la corrida semanal (data/sector_<sector>.json).
+
+    La Etapa 4 guarda por sector el conteo de vacantes por categoría y una
+    muestra de hasta 60 vacantes (vacantes_detalle) con título y sueldo. No
+    guarda las descripciones, así que aquí no hay escolaridad, idiomas ni
+    habilidades por puesto: solo lo que sí se puede afirmar.
+    """
+    cat = next((c for c in sector.get('categorias_puesto') or [] if c['categoria'] == d.get('categoria')), None)
+    n = int(cat['vacantes']) if cat else 0
+    out = {'origen': 'semanal', 'categoria': d.get('categoria', ''), 'vacantes': n, 'pocos_datos': bool(n < POCOS_DATOS),
+           'vacantes_sector': int(sector.get('vacantes_verificadas') or 0)}
+    rx, ex = re.compile(d['patron']), re.compile(d['excluir']) if d.get('excluir') else None
+    muestra = [v for v in sector.get('vacantes_detalle') or [] if rx.search(norm(v.get('titulo', ''))) and not (ex and ex.search(norm(v.get('titulo', ''))))]
+    out['muestra'] = len(muestra)
+    sal = []
+    for v in muestra:
+        lo, hi = v.get('salario_min'), v.get('salario_max')
+        x = (lo + hi) / 2 if lo and hi else (lo or hi)
+        if x and SAL_MIN <= x <= SAL_MAX: sal.append(x)
+    out['salario'] = {'vacantes_con_dato': len(sal), 'p25': int(pd.Series(sal).quantile(.25)), 'mediana': int(statistics.median(sal)), 'p75': int(pd.Series(sal).quantile(.75))} \
+        if len(sal) >= MIN_SALARIOS else {'vacantes_con_dato': len(sal)}
+    vistos, ej = set(), []
+    for v in muestra:
+        k = norm(v.get('titulo', '')).strip()
+        if k and k not in vistos: vistos.add(k); ej.append(v['titulo'].strip())
+    out['titulos_ejemplo'] = ej[:5]
+    return out
+
+
+def semanal(sectores, out_path):
+    """Rehace las fichas de `sectores` con la corrida semanal y deja las demás."""
+    panel = json.loads((AQUI / 'fichas' / 'panel.json').read_text(encoding='utf-8'))
+    k = cargar_conocimiento()
+    actual = json.loads(Path(out_path).read_text(encoding='utf-8'))
+    nuevas, fecha = [], actual.get('corrida', '')
+    for s in sectores:
+        sec = json.loads((AQUI.parent / 'data' / f'sector_{s}.json').read_text(encoding='utf-8'))
+        m = re.search(r'\((\d{4}-\d{2}-\d{2})\)', sec.get('vacantes_detalle_nota') or '')
+        if m: fecha = m.group(1)
+        for p in [x for x in panel if x['sector_clave'] == s]:
+            d = k.get(p['id'])
+            if not d: raise SystemExit(f'Falta el conocimiento de {p["id"]}')
+            validar(p['id'], d)
+            if not d.get('categoria'): raise SystemExit(f'{p["id"]}: falta "categoria" para el modo semanal')
+            comps = [{'nombre': c[0], 'peso': c[1], 'metodos': ['cv'] + [METODOS[x] for x in c[2]], 'n1': c[3], 'n3': c[4], 'n5': c[5]} for c in d['comps']]
+            mer = mercado_semanal(d, sec); mer['fecha'] = fecha
+            nuevas.append({
+                'id': p['id'], 'sector': p['sector'], 'sector_clave': p['sector_clave'], 'puesto': p['puesto'],
+                'panel': {x: p[x] for x in ('origen', 'descripcion', 'habilidades_tecnicas', 'habilidades_blandas', 'cert_obligatoria', 'cert_recomendada')},
+                'suele_pedir': {'escolaridad': d['escolaridad'], 'experiencia': d['experiencia']},
+                'competencias': comps,
+                'metodos': {'pesos': dict(PESOS_METODO, **d.get('pesos', {})), 'prueba': d['prueba'], 'muestra': d['muestra'], 'entrevista': d['entrevista']},
+                'mercado': mer,
+            })
+    actual['fichas'] = [f for f in actual['fichas'] if f['sector_clave'] not in sectores] + nuevas
+    actual['fuentes']['semanal'] = ('Metalmecánica y TI no tienen panel de expertos: descripción, rúbrica y guías son propuesta del Club. '
+                                    'Su mercado sale de la corrida semanal: vacantes de la semana en la categoría del puesto, títulos y sueldo de la muestra de vacantes del sector.')
+    Path(out_path).write_text(json.dumps(actual, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    for f in nuevas:
+        m = f['mercado']
+        print(f"{f['sector'][:12]:12} {f['puesto'][:44]:44} {m['vacantes']:4} en «{m['categoria']}» · muestra {m['muestra']} · sal {m['salario'].get('mediana', '—')}")
+    print(f"{len(nuevas)} fichas semanales · {len(actual['fichas'])} en total → {out_path}")
+
+
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument('--acervo', required=True)
-    a.add_argument('--fecha', required=True)
+    a.add_argument('--acervo')
+    a.add_argument('--fecha')
+    a.add_argument('--semanal', help='sectores separados por coma; ver el docstring')
     a.add_argument('--out', default=str(AQUI.parent / 'data' / 'fichas_puestos.json'))
     a = a.parse_args()
+    if a.semanal:
+        return semanal([x.strip() for x in a.semanal.split(',') if x.strip()], a.out)
+    if not a.acervo or not a.fecha: raise SystemExit('Falta --acervo y --fecha (o usa --semanal).')
     panel = json.loads((AQUI / 'fichas' / 'panel.json').read_text(encoding='utf-8'))
     k = cargar_conocimiento()
     sobran = set(k) - {p['id'] for p in panel}
