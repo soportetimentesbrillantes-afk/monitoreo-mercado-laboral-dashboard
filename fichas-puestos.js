@@ -59,6 +59,14 @@
   function resumen(f){
     const m = f.mercado || {}, out = [];
     const n = m.vacantes || 0;
+    // Metalmecánica y TI: mercado de la corrida semanal (por categoría, no por título).
+    if(m.origen === 'semanal'){
+      out.push(['Vacantes de la semana', num(n) + ' en la categoría «' + m.categoria + '»' + (m.vacantes_sector ? ', de ' + num(m.vacantes_sector) + ' del sector' : ''),
+        'Corrida de la semana del ' + mes(m.fecha) + '. La categoría junta varios puestos parecidos' + (m.pocos_datos ? '; son pocas: tómalo con cautela.' : '.')]);
+      const s = m.salario || {};
+      out.push(['Sueldo mensual', s.mediana ? pesos(s.mediana) + ' de mediana' : 'Dato pendiente', s.mediana ? 'De ' + num(s.vacantes_con_dato) + ' vacantes de la muestra con sueldo publicado.' : 'Menos de 5 vacantes de este puesto publicaron sueldo esa semana.']);
+      return out;
+    }
     out.push(['Vacantes en la corrida', n ? num(n) + (m.pocos_datos ? ' (pocas: tómalo con cautela)' : '') : 'Ninguna con este título en la corrida; vale lo del panel y la rúbrica']);
     if(!n) return out;
     const s = m.salario || {};

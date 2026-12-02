@@ -181,7 +181,7 @@ var COLUMNAS_CV = [
   'Nombre del archivo', 'Caracteres del CV', 'ID de envío',
   'Nombre(s)', 'Apellido paterno', 'Apellido materno', 'Estado', 'Carrera',
   'Universidad', 'Año de egreso', 'Nivel de inglés', 'Datos confirmados',
-  'Última actualización'
+  'Última actualización', 'Texto del CV'
 ];
 
 /**
@@ -215,7 +215,9 @@ function filaCV(d, archivoUrl, archivoNombre) {
     textoSeguro(d.estado), textoSeguro(d.carrera), textoSeguro(d.universidad),
     textoSeguro(d.anioEgreso), textoSeguro(d.nivelIngles),
     d.datosConfirmados === true ? 'Sí' : 'No',
-    new Date()
+    new Date(),
+    // El texto completo, para análisis propios del Club (una celda aguanta 50,000 caracteres).
+    textoSeguro(String(d.cvTexto || '').slice(0, 45000))
   ];
 }
 
@@ -230,6 +232,8 @@ function filaCV(d, archivoUrl, archivoNombre) {
 function guardarCVSuelto(d) {
   var h = pestana(PESTANAS.cv);
   if (h.getLastRow() === 0) h.appendRow(COLUMNAS_CV);
+  // Columnas nuevas (al final): si la hoja es de antes, se agrega su encabezado.
+  else if (h.getLastColumn() < COLUMNAS_CV.length) h.getRange(1, 1, 1, COLUMNAS_CV.length).setValues([COLUMNAS_CV]);
 
   var previo = d.idEnvio ? buscar(PESTANAS.cv, 'ID de envío', d.idEnvio) : null;
 

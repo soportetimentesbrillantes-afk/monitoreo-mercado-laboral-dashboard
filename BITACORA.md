@@ -10,6 +10,60 @@ después.
 corrigió un error, describe también cómo se detectó — eso es lo que evita
 repetirlo.
 
+## 2026-12-02 — CV por industria, CVs guardados con su texto y fichas de Metalmecánica y TI
+
+Gael pidió cuatro cosas: que el CV sin puesto saliera orientado a la
+industria, que todo CV creado se guarde en la hoja, que todos los CVs que se
+suben se guarden para análisis propios, y fichas de puesto para Metalmecánica
+y TI con lo que se recaba cada semana.
+
+**Arma tu CV · toda la industria.** Antes, con el puesto en blanco, el CV salía
+sin título: las habilidades sugeridas eran de la industria, pero nada en el CV
+la nombraba. Ahora, en «Toda la industria», el CV lleva arriba el nombre del
+área («Logística y cadena de suministro», «Tecnologías de la información»…),
+editable o borrable. Al cambiar de industria cambia solo, salvo que la
+persona haya escrito el suyo. Borradores de antes reciben el título de su
+industria.
+
+**Copia de cada CV creado.** En el Paso 9 hay una casilla, marcada, «Guardar
+una copia de mi CV en la base del Club al descargarlo». Al descargar el PDF o
+el texto, el CV completo va a la pestaña «CVs recibidos» (página «Arma tu CV
+(CV creado)»). Un id por borrador: volver a descargar actualiza la misma fila;
+«Borrar todo» lo suelta. Con la casilla desmarcada no sale nada.
+
+**Texto de los CVs subidos.** «Tu CV frente al mercado» y el autollenado de
+«Arma tu CV» ya guardaban datos y archivo con consentimiento; ahora también el
+texto completo, en la columna nueva **«Texto del CV»** (al final; si la hoja
+es de antes, el script agrega su encabezado). La bolsa de trabajo ya guardaba
+el CV de cada postulación.
+**No se guardan** los CVs que una empresa sube en Comparación de CVs o
+Selección Justa: son de terceros que no aceptaron el aviso del Club. Queda
+como pregunta abierta a Gael.
+
+**Fichas de Metalmecánica (7) y TI (7).** El Excel del panel no cubre estos
+sectores, así que la descripción, la rúbrica y las guías son propuesta del
+Club (`herramientas/fichas/conocimiento_7.py`, marca «Propuesta del Club»).
+Los puestos salen de las categorías de la corrida semanal. Como el acervo no
+se guarda en el repo, `fichas_puestos.py --semanal metalmecanica,ti` arma su
+mercado con `data/sector_<sector>.json`: vacantes de la semana en la categoría
+del puesto, títulos de la muestra y sueldo si hay 5 o más (la semana del 12
+de noviembre no los hubo). No hay escolaridad ni idiomas por puesto: la
+corrida semanal no guarda las descripciones. `fichas.html` y
+`fichas-puestos.html` dicen de dónde sale cada dato. Para tenerlas al día,
+correr `--semanal` después de la Etapa 4 de cada lunes.
+
+**Aviso de privacidad**: finalidad secundaria de estadísticas propias y
+párrafo «Su CV». La casilla de «Arma tu CV» viene marcada (consentimiento
+tácito con aviso): **conviene que lo revise quien lleve lo legal**, sobre
+todo si un CV trae datos sensibles.
+
+**Para activarlo:** pegar `cuentas/apps-script-cuentas.gs` en el script de la
+hoja de CVs y publicar una versión nueva (la URL no cambia). Mientras no se
+haga, la hoja recibe todo menos la columna del texto.
+
+Pruebas: `test_cv_enfoque` (19), `test_centro` (11, texto del CV y hoja
+vieja), `test_fichas_puestos` (11).
+
 ## 2026-11-27 — Bolsa de trabajo conectada
 
 Gael publicó el Apps Script de la bolsa como aplicación web y pasó su URL; ya

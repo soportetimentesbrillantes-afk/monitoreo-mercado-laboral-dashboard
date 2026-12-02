@@ -117,7 +117,7 @@ td.num{white-space:nowrap}
     document.getElementById('lista').innerHTML = grupos.length ? grupos.map(([s, fs]) => '<div style="display:grid;gap:10px"><h2>' + esc(s) + ' <span class="muted small">' + fs.length + ' puestos</span></h2><div class="lista">' +
       fs.map(f => { const m = f.mercado, sal = m.salario && m.salario.mediana;
         return '<a class="tarjeta" href="#' + esc(f.id) + '"><strong>' + esc(f.puesto) + '</strong><span class="small muted">' + esc(f.panel.descripcion) + '</span>' +
-          '<span class="datos"><span><span class="num">' + m.vacantes.toLocaleString('es-MX') + '</span> ' + (m.vacantes === 1 ? 'vacante' : 'vacantes') + '</span>' + (sal ? '<span>Mediana <span class="num">' + pesos(sal) + '</span></span>' : '') + (FPZ.legal(f) ? '<span>Requisito legal</span>' : '') + '</span></a>'; }).join('') +
+          '<span class="datos"><span><span class="num">' + m.vacantes.toLocaleString('es-MX') + '</span> ' + (m.vacantes === 1 ? 'vacante' : 'vacantes') + (m.origen === 'semanal' ? ' en su categoría esta semana' : '') + '</span>' + (sal ? '<span>Mediana <span class="num">' + pesos(sal) + '</span></span>' : '') + (FPZ.legal(f) ? '<span>Requisito legal</span>' : '') + '</span></a>'; }).join('') +
       '</div></div>').join('') : '<p class="muted">Ningún puesto coincide con la búsqueda.</p>';
   }
 
@@ -129,11 +129,15 @@ td.num{white-space:nowrap}
         '<div class="acciones"><a class="btn pri" id="usar" href="seleccion.html?ficha=' + encodeURIComponent(f.id) + '#vacante">Usar en Selección Justa</a><button class="btn" type="button" id="imprimir">Imprimir</button><a class="btn" href="#">Todas las fichas</a></div></div>' +
         (lg ? '<p class="aviso"><strong>Requisito legal:</strong> ' + esc(lg) + '</p>' : '') + '</div>' +
 
-      '<div class="banda"><div><h2>Lo que piden sus vacantes</h2><p class="small muted">Vacantes de la corrida del ' + esc(FPZ.mes(D.corrida)) + ' cuyo título coincide con este puesto. La descripción de Adzuna se corta en ~500 caracteres, así que escolaridad, experiencia e idiomas son un piso: muchas vacantes no lo dicen.</p></div>' +
+      '<div class="banda"><div><h2>Lo que piden sus vacantes</h2><p class="small muted">' + (m.origen === 'semanal'
+          ? 'De la corrida semanal del monitoreo (' + esc(FPZ.mes(m.fecha)) + '): vacantes de la categoría del puesto y una muestra de sus títulos. Esa corrida no guarda las descripciones, así que aquí no hay escolaridad, idiomas ni experiencia por puesto; lo que se suele pedir está más abajo.'
+          : 'Vacantes de la corrida del ' + esc(FPZ.mes(D.corrida)) + ' cuyo título coincide con este puesto. La descripción de Adzuna se corta en ~500 caracteres, así que escolaridad, experiencia e idiomas son un piso: muchas vacantes no lo dicen.') + '</p></div>' +
         '<dl class="dl">' + FPZ.resumen(f).map(([a, b, n]) => '<dt>' + esc(a) + '</dt><dd>' + esc(b) + (n ? '<br><span class="small muted">' + esc(n) + '</span>' : '') + '</dd>').join('') + '</dl>' +
-        ((m.titulos_ejemplo || []).length ? '<p class="small muted">Títulos que se contaron: ' + m.titulos_ejemplo.map(t => '«' + esc(t) + '»').join(', ') + '.</p>' : '') + '</div>' +
+        ((m.titulos_ejemplo || []).length ? '<p class="small muted">' + (m.origen === 'semanal' ? 'Títulos de la muestra de esa semana: ' : 'Títulos que se contaron: ') + m.titulos_ejemplo.map(t => '«' + esc(t) + '»').join(', ') + '.</p>' : '') + '</div>' +
 
-      '<div class="banda"><div><h2>Lo que dice el panel</h2><p class="small muted">' + esc(P.origen === 'dato de corrida' ? 'Puesto que apareció en las vacantes monitoreadas; el panel lo describió.' : 'Puesto que el panel agregó porque existe en el mercado.') + ' Es opinión de expertos, no una norma oficial.</p></div>' +
+      (P.origen === 'propuesta del Club'
+        ? '<div class="banda"><div><h2>Descripción del puesto</h2><p class="small muted">Este sector todavía no tiene panel de expertos: la descripción, las habilidades y las certificaciones son una propuesta del Club a partir de las vacantes que monitorea. Ajústala a tu empresa.</p></div>'
+        : '<div class="banda"><div><h2>Lo que dice el panel</h2><p class="small muted">' + esc(P.origen === 'dato de corrida' ? 'Puesto que apareció en las vacantes monitoreadas; el panel lo describió.' : 'Puesto que el panel agregó porque existe en el mercado.') + ' Es opinión de expertos, no una norma oficial.</p></div>') +
         '<dl class="dl"><dt>Habilidades técnicas</dt><dd>' + esc(P.habilidades_tecnicas) + '</dd><dt>Habilidades blandas</dt><dd>' + esc(P.habilidades_blandas) + '</dd>' +
         '<dt>Certificación obligatoria</dt><dd>' + esc(P.cert_obligatoria) + '</dd><dt>Certificación recomendada</dt><dd>' + esc(P.cert_recomendada && P.cert_recomendada !== '—' ? P.cert_recomendada : 'Ninguna en particular') + '</dd>' +
         '<dt>Suele pedirse</dt><dd>' + esc(f.suele_pedir.escolaridad) + ' ' + esc(f.suele_pedir.experiencia) + '</dd></dl></div>' +
@@ -163,7 +167,7 @@ td.num{white-space:nowrap}
   FPZ.cargar().then(d => {
     D = d;
     document.getElementById('cargando').hidden = true;
-    document.getElementById('fuentes').innerHTML = [['Panel de expertos', d.fuentes.panel], ['Rúbrica y guías', d.fuentes.conocimiento], ['Mercado', d.fuentes.mercado]].map(([t, x]) => '<div><b>' + esc(t) + '</b><p class="small">' + esc(x) + '</p></div>').join('');
+    document.getElementById('fuentes').innerHTML = [['Panel de expertos', d.fuentes.panel], ['Rúbrica y guías', d.fuentes.conocimiento], ['Mercado', d.fuentes.mercado]].concat(d.fuentes.semanal ? [['Metalmecánica y TI', d.fuentes.semanal]] : []).map(([t, x]) => '<div><b>' + esc(t) + '</b><p class="small">' + esc(x) + '</p></div>').join('');
     const s = document.getElementById('sector');
     FPZ.sectores(d).forEach(([n]) => { const o = document.createElement('option'); o.textContent = n; s.appendChild(o); });
     document.getElementById('buscar').oninput = pintarLista;
