@@ -42,7 +42,9 @@ PASOS.forEach(p => { if(p.id === 'informacion' || p.marco || FASES_EXT[herramien
 
 const MX_ESTADOS = ['Aguascalientes','Baja California','Baja California Sur','Campeche','Chiapas','Chihuahua','Ciudad de México','Coahuila','Colima','Durango','Estado de México','Guanajuato','Guerrero','Hidalgo','Jalisco','Michoacán','Morelos','Nayarit','Nuevo León','Oaxaca','Puebla','Querétaro','Quintana Roo','San Luis Potosí','Sinaloa','Sonora','Tabasco','Tamaulipas','Tlaxcala','Veracruz','Yucatán','Zacatecas','Fuera de México'];
 const NIVELES = ['Secundaria','Preparatoria o bachillerato','Carrera técnica','Licenciatura o ingeniería','Posgrado'];
-const SITUACIONES = ['Estudiando','Egresado','En pausa','No terminé'];
+// "Egresado" se separó en titulado y no titulado (2026-12-03). Un expediente
+// guardado antes con "Egresado" lo sigue mostrando hasta que la persona elija.
+const SITUACIONES = ['Estudiando','Egresado titulado','Egresado no titulado','En pausa','No terminé'];
 const TIPOS_EXP = ['Empleo','Prácticas profesionales','Servicio social','Voluntariado','Proyecto escolar','Negocio propio'];
 const NIVELES_IDIOMA = ['Básico','Intermedio','Avanzado','Nativo'];
 // Los sectores del monitoreo. Se leen de manifest.json; esta lista es el respaldo.
@@ -282,7 +284,7 @@ function pintarInformacion(){
         '<div class="chips" id="chipsEtapa">' + ETAPAS.map(e => '<label><input type="radio" name="etapa" value="' + esc(e) + '"' + (d.etapa === e ? ' checked' : '') + '> ' + esc(e) + '</label>').join('') + '</div></div>' +
       '<div class="grid" style="margin-top:12px;">' +
         campo('nivel', 'Nivel de estudios', '<select id="f_nivel" name="nivel">' + opciones(NIVELES, d.nivel) + '</select>', true) +
-        campo('situacion', 'Situación', '<select id="f_situacion" name="situacion">' + opciones(SITUACIONES, d.situacion) + '</select>', true) +
+        campo('situacion', 'Situación', '<select id="f_situacion" name="situacion">' + opciones(SITUACIONES.concat(d.situacion && !SITUACIONES.includes(d.situacion) ? [d.situacion] : []), d.situacion) + '</select>', true) +
         campo('institucion', 'Escuela o institución', inp('institucion', d.institucion), true) +
         campo('carrera', 'Carrera o programa', inp('carrera', d.carrera), ['Carrera técnica','Licenciatura o ingeniería','Posgrado'].includes(d.nivel)) +
         campo('grado', 'Semestre o año que cursas', inp('grado', d.grado, 'text', 'placeholder="Ej. 6.º semestre"')) +
