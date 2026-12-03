@@ -10,6 +10,15 @@ después.
 corrigió un error, describe también cómo se detectó — eso es lo que evita
 repetirlo.
 
+## 2026-12-03 — Situación: egresado titulado o no titulado
+
+Gael pidió distinguir a los egresados titulados de los no titulados. En la
+Información inicial de Ágora y DIANA (`proceso.js`), «Situación» ahora ofrece
+«Egresado titulado» y «Egresado no titulado» en lugar de «Egresado». Un
+expediente guardado antes con «Egresado» lo sigue mostrando seleccionado (no
+se pierde ni bloquea la fase) hasta que la persona elija una de las dos. Lo
+elegido llega igual que antes a la columna «Situación» del expediente.
+
 ## 2026-12-02 — CV por industria, CVs guardados con su texto y fichas de Metalmecánica y TI
 
 Gael pidió cuatro cosas: que el CV sin puesto saliera orientado a la
